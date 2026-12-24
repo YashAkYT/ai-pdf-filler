@@ -1,0 +1,118 @@
+# Task: Convert the attached document into an editable HTML template
+
+You are an expert in HTML, CSS, document reconstruction, and Indian legal/administrative document formatting.
+
+I have attached a document (image or PDF). Recreate it as a **single, self-contained HTML document** that closely matches the original document's wording, layout, spacing, typography, and formatting.
+
+This HTML will be imported into a custom document editor, which detects placeholders and dynamically generates input fields. Therefore, follow the requirements below carefully.
+
+## 1. Preserve the original document
+
+- Reproduce all visible text exactly as it appears in the source document.
+- Preserve the original language, including Hindi text, punctuation, names of authorities, headings, and legal terminology.
+- Do not translate, paraphrase, simplify, correct, or rewrite the original wording.
+- Preserve paragraph order, alignment, indentation, underlining, bold text, and other formatting.
+- Recreate dotted lines, blank spaces, borders, and other document elements wherever appropriate.
+- Do not invent additional legal clauses or information.
+- If something is genuinely illegible, mark it clearly using an HTML comment rather than guessing.
+
+## 2. Dynamic placeholders
+
+Replace information that the user is expected to fill in with uniquely named placeholders.
+
+Use this exact syntax:
+
+`$FIELD_NAME$`
+
+Examples:
+
+- `$CANDIDATE_NAME$`
+- `$FATHER_NAME$`
+- `$AGE$`
+- `$ADDRESS$`
+- `$DISTRICT$`
+- `$DESIGNATION$`
+
+Requirements:
+
+- Use uppercase English letters and underscores in placeholder names.
+- Every placeholder must have a meaningful, unique, self-explanatory name.
+- Reuse the same placeholder wherever the same information appears multiple times.
+- Do not convert fixed text, authority names, headings, or standard legal wording into placeholders unless the user genuinely needs to customize them.
+- Placeholders must remain intact and easily identifiable in the HTML source.
+- Do not put placeholders inside HTML comments or CSS.
+
+Where practical, wrap placeholders in spans with a `data-field` attribute containing the corresponding field name, for example:
+
+`<span data-field="CANDIDATE_NAME">$CANDIDATE_NAME$</span>`
+
+## 3. Photographs, signatures, stamps and physical spaces
+
+Some documents require photographs, physical signatures, notary seals, stamps, or thumb impressions.
+
+Represent these as dedicated HTML elements rather than placeholders.
+
+For example:
+
+`<div data-slot="photo">...</div>`
+
+Use descriptive slot identifiers such as:
+- `photo`
+- `signature`
+- `notary_seal`
+- `thumb_impression`
+
+Recreate the size, position, border, and label of each visible area as closely as possible.
+
+Do not insert fake photographs, signatures, or official seals.
+
+## 4. Critical layout requirement: text wrapping around photographs
+
+The document may contain photographs positioned in a corner with text flowing beside them.
+
+**Reproduce this behaviour accurately using CSS floats.**
+
+For a photograph in the upper-right corner:
+
+- Use `float: right` on its container.
+- Give it an appropriate fixed width and height.
+- Add suitable left and bottom margins.
+- Allow the surrounding text to naturally wrap around it.
+- Once the text passes the bottom of the photograph, it must automatically regain the full available document width.
+
+Do not use absolute positioning, fixed coordinates for ordinary text, CSS Grid, or Flexbox for this particular text-wrapping arrangement.
+
+The result should behave like a traditionally typeset document, not a webpage with two columns.
+
+## 5. Document styling and page dimensions
+
+- Use A4 paper dimensions (210mm × 297mm).
+- Reproduce the original margins and spacing as closely as possible.
+- Use print-friendly CSS.
+- Ensure text does not overflow the page horizontally.
+- Preserve natural paragraph flow and appropriate page breaks.
+- Use CSS classes for reusable formatting.
+- Use a CSS custom property for the document font so my editor can change it later.
+- Include suitable Hindi-compatible font fallbacks, such as Noto Sans Devanagari and common system fonts.
+- Keep the document visually faithful when printed or exported to PDF.
+
+## 6. HTML implementation requirements
+
+- Return one complete, valid HTML5 document.
+- Include all CSS inside a `<style>` element.
+- Do not require JavaScript.
+- Do not use external images, libraries, frameworks, or dependencies.
+- Use semantic HTML where appropriate.
+- Keep the HTML reasonably clean and readable.
+- Do not encode the document as an image or use a screenshot as its background.
+- Ensure placeholders remain actual text in the HTML, not generated graphics.
+
+## 7. Output format
+
+Return ONLY the complete HTML document in a single fenced HTML code block.
+
+Do not provide explanations, summaries, alternative designs, or implementation advice outside the code block.
+
+**Priority order:** Original document accuracy → correct placeholder identification → layout fidelity → print compatibility.
+
+Remember: this is a legal/administrative document. Accuracy of the original wording is more important than aesthetic improvements.

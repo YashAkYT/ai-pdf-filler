@@ -1,0 +1,8 @@
+# Explicitly excluded at the user's request
+AffidavitFiller_Analyzer.html
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

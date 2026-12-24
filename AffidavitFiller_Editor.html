@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Affidavit Filler</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-soft: #f8f9fb;
+    --ink: #1b2430;
+    --muted: #748091;
+    --line: #e6e9ef;
+    --line-strong: #d9dee7;
+    --accent: #4258c9;
+    --accent-soft: #eef1ff;
+    --green: #26845b;
+    --green-soft: #eaf6ef;
+    --amber: #9b681b;
+    --amber-soft: #fff6e7;
+    --shadow: 0 12px 34px rgba(24, 33, 52, .06);
+    --radius: 15px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  .topbar {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    background: rgba(255,255,255,.92);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    z-index: 2;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 11px;
+    display: grid; place-items: center;
+    background: #202a3a; color: white;
+    font-family: Georgia, serif; font-size: 21px; font-weight: 700;
+    box-shadow: 0 3px 8px rgba(25,35,50,.14);
+  }
+  .brand-name { font-size: 15px; font-weight: 720; letter-spacing: -.025em; }
+  .brand-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .privacy-note { display: inline-flex; gap: 8px; align-items: center; color: #647182; font-size: 12px; }
+  .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: #39a875; box-shadow: 0 0 0 3px #e6f5ec; }
+
+  .home-view { min-height: calc(100vh - 68px); display: grid; place-items: center; padding: 44px 22px 70px; }
+  .home-wrap { width: min(780px, 100%); }
+  .eyebrow { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: .13em; font-weight: 750; }
+  .hero-title { margin: 13px 0 10px; font-size: clamp(31px, 5vw, 48px); line-height: 1.08; letter-spacing: -.055em; font-weight: 750; }
+  .hero-copy { color: #687485; line-height: 1.65; font-size: 15px; max-width: 610px; margin: 0; }
+  .upload-card {
+    margin-top: 32px; padding: 12px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 19px; box-shadow: var(--shadow);
+  }
+  .drop-zone {
+    min-height: 238px; border: 1.5px dashed #cbd2df; border-radius: 13px;
+    background: linear-gradient(135deg, #fbfcff, #f7f8fc);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 25px; transition: .18s ease;
+  }
+  .drop-zone.drag-over { background: var(--accent-soft); border-color: var(--accent); transform: scale(.995); }
+  .upload-icon { width: 54px; height: 54px; border-radius: 17px; background: #edf0ff; color: var(--accent); display: grid; place-items: center; margin-bottom: 15px; }
+  .drop-title { font-weight: 700; font-size: 16px; }
+  .drop-copy { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .primary-button, .secondary-button, .quiet-button, .icon-button {
+    border: 1px solid transparent; border-radius: 10px; min-height: 38px; padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 13px; font-weight: 650; transition: .15s ease;
+  }
+  .primary-button { background: var(--accent); color: white; box-shadow: 0 3px 8px rgba(66,88,201,.19); }
+  .primary-button:hover { background: #354bb9; transform: translateY(-1px); }
+  .secondary-button { background: white; color: #344052; border-color: var(--line-strong); }
+  .secondary-button:hover, .quiet-button:hover { background: #f5f6f9; border-color: #cfd5df; }
+  .quiet-button { background: transparent; color: #5f6c7d; border-color: transparent; }
+  .icon-button { min-width: 32px; padding: 0 9px; background: white; border-color: var(--line); color: #536072; }
+  .drop-zone .primary-button { margin-top: 19px; }
+  .hidden-input { display: none; }
+  .file-hints { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 17px; color: #8a94a3; font-size: 11px; }
+  .hint-pill { border: 1px solid var(--line); background: white; border-radius: 99px; padding: 5px 9px; }
+  .home-foot { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 20px; color: #8791a0; font-size: 11px; }
+  .home-foot span { display: inline-flex; align-items: center; gap: 6px; }
+  .prompt-card {
+    margin-top: 14px; padding: 17px 18px; background: rgba(255,255,255,.82);
+    border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 5px 18px rgba(24,33,52,.035);
+  }
+  .prompt-card-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .prompt-card-copy { min-width: 0; }
+  .prompt-kicker { color: var(--accent); font-size: 9px; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
+  .prompt-title { margin-top: 4px; color: #2b3647; font-size: 13px; font-weight: 730; letter-spacing: -.015em; }
+  .prompt-description { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .copy-prompt-button { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border: 1px solid #d9def0; border-radius: 9px; background: var(--accent-soft); color: #394fb7; font-size: 11px; font-weight: 700; }
+  .copy-prompt-button:hover { background: #e5e9ff; border-color: #c9d1ff; }
+  .prompt-details { margin-top: 12px; border-top: 1px solid #edf0f4; padding-top: 10px; }
+  .prompt-details summary { width: fit-content; color: #687587; font-size: 11px; font-weight: 650; cursor: pointer; user-select: none; }
+  .prompt-preview { max-height: 260px; overflow: auto; margin: 10px 0 0; padding: 12px; border: 1px solid #edf0f4; border-radius: 9px; background: #fafbfd; color: #596577; font: 10px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .editor-view { height: calc(100vh - 68px); min-height: 560px; padding: 15px 17px 17px; }
+  .editor-grid { width: 100%; height: 100%; display: grid; grid-template-columns: minmax(340px, 405px) minmax(0, 1fr); gap: 15px; }
+  .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 3px 15px rgba(30,40,60,.035); min-width: 0; min-height: 0; overflow: hidden; }
+  .form-panel { display: flex; flex-direction: column; }
+  .form-panel-head { padding: 20px 20px 14px; border-bottom: 1px solid var(--line); }
+  .panel-kicker { color: var(--muted); text-transform: uppercase; letter-spacing: .11em; font-size: 10px; font-weight: 750; }
+  .panel-title { font-size: 19px; font-weight: 730; letter-spacing: -.035em; margin: 6px 0 5px; }
+  .panel-description { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0; }
+  .template-name { margin-top: 12px; padding: 8px 10px; background: var(--surface-soft); border-radius: 9px; display: flex; align-items: center; gap: 8px; color: #566274; font-size: 11px; min-width: 0; }
+  .template-name span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .form-tools { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #8b95a4; }
+  .search-input { width: 100%; height: 37px; border: 1px solid var(--line); border-radius: 9px; outline: none; padding: 0 12px 0 34px; color: var(--ink); background: #fbfcfd; font-size: 12px; }
+  .search-input:focus, .field-input:focus, .font-select:focus { border-color: #9ba9f0; box-shadow: 0 0 0 3px rgba(66,88,201,.09); }
+  .form-count-row { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; }
+  .form-scroll { flex: 1; min-height: 0; overflow: auto; padding: 5px 16px 18px; scrollbar-color: #d9dee7 transparent; scrollbar-width: thin; }
+  .field-group { border-bottom: 1px solid #eef0f4; padding: 12px 0 9px; }
+  .group-heading { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 2px 1px 9px; background: transparent; border: 0; color: #465365; font-size: 11px; font-weight: 750; text-align: left; cursor: pointer; }
+  .group-heading .group-left { display: flex; align-items: center; gap: 8px; }
+  .group-count { color: #9aa3b0; font-size: 10px; font-weight: 600; }
+  .chevron { transition: transform .16s; color: #9aa3b0; font-size: 13px; }
+  .field-group.collapsed .chevron { transform: rotate(-90deg); }
+  .field-group.collapsed .group-fields { display: none; }
+  .field-card { padding: 9px 0 10px; }
+  .field-card + .field-card { border-top: 1px solid #f0f2f5; }
+  .field-heading { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .field-label { min-width: 0; font-size: 12px; font-weight: 650; color: #303b4b; line-height: 1.35; }
+  .field-meta { color: #a0a8b4; font-size: 9px; white-space: nowrap; }
+  .field-input-row { display: flex; gap: 7px; align-items: stretch; }
+  .field-input { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; outline: none; background: #fcfcfd; color: #273243; font-size: 12px; line-height: 1.45; transition: .15s; }
+  textarea.field-input { min-height: 55px; resize: vertical; }
+  .format-tools { display: flex; gap: 3px; align-items: center; flex-shrink: 0; }
+  .format-button { width: 28px; height: 31px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #8993a1; font-size: 12px; }
+  .format-button:hover { background: #f3f5f8; color: #3f4c5e; }
+  .format-button.active { color: var(--accent); background: var(--accent-soft); border-color: #dfe4ff; }
+  .slot-section { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .slot-section-title { font-size: 11px; font-weight: 750; color: #465365; margin-bottom: 9px; }
+  .slot-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 7px; }
+  .slot-name { font-size: 11px; font-weight: 650; color: #465365; }
+  .slot-note { color: #9099a7; font-size: 10px; margin-top: 3px; }
+  .slot-preview { width: 34px; height: 42px; border: 1px dashed #cbd2df; background: #fafbfc; border-radius: 4px; overflow: hidden; display: grid; place-items: center; color: #a4adba; font-size: 8px; }
+  .slot-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .slot-actions { display: flex; gap: 7px; align-items: center; }
+  .storage-note { padding: 10px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #8a95a3; font-size: 10px; }
+  .saved-indicator { display: inline-flex; align-items: center; gap: 6px; }
+  .saved-dot { width: 6px; height: 6px; border-radius: 50%; background: #36a675; }
+
+  .preview-panel { display: flex; flex-direction: column; background: #edf0f4; }
+  .preview-head { min-height: 59px; padding: 0 17px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: white; border-bottom: 1px solid var(--line); }
+  .preview-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .preview-title { font-size: 13px; font-weight: 730; color: #354153; }
+  .live-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; background: var(--green-soft); color: var(--green); border-radius: 99px; font-size: 9px; font-weight: 700; }
+  .live-pill::before { content: ""; width: 5px; height: 5px; background: #36a675; border-radius: 50%; }
+  .preview-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .font-label { color: #8a94a2; font-size: 10px; }
+  .font-select { height: 33px; max-width: 190px; border: 1px solid var(--line); border-radius: 8px; padding: 0 28px 0 9px; outline: none; color: #556173; background: #fff; font-size: 11px; }
+  .preview-scroll { flex: 1; min-height: 0; overflow: auto; padding: 24px 20px 40px; scrollbar-color: #c9ced7 transparent; scrollbar-width: thin; }
+  .preview-frame {
+    display: block; width: 100%; min-height: 900px; border: 0; background: transparent;
+    border-radius: 3px; overflow: hidden;
+  }
+  .preview-empty { height: 100%; min-height: 460px; display: grid; place-items: center; color: #8b95a4; text-align: center; }
+  .preview-empty-inner { max-width: 280px; }
+  .preview-empty-icon { width: 50px; height: 50px; margin: 0 auto 13px; border-radius: 15px; display: grid; place-items: center; background: #f7f8fa; color: #9aa4b2; border: 1px solid #e0e4ea; }
+  .preview-empty strong { display: block; color: #647184; font-size: 13px; margin-bottom: 5px; }
+  .preview-empty p { font-size: 11px; line-height: 1.55; margin: 0; }
+
+  .toast {
+    position: fixed; z-index: 10; left: 50%; bottom: 22px; transform: translate(-50%, 15px);
+    background: #202a3a; color: white; border-radius: 10px; padding: 11px 15px;
+    font-size: 12px; box-shadow: 0 9px 28px rgba(20,30,45,.2); opacity: 0; pointer-events: none;
+    transition: .2s ease; max-width: min(90vw, 650px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: #8f3038; }
+  .empty-fields { padding: 24px 5px; color: #8792a1; text-align: center; font-size: 12px; line-height: 1.5; }
+
+  @media (max-width: 1050px) {
+    .editor-view { height: auto; min-height: calc(100vh - 68px); }
+    .editor-grid { height: auto; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); }
+    .form-panel { min-height: 720px; }
+    .preview-panel { min-height: 720px; }
+    .preview-frame { min-height: 1120px; }
+    .preview-actions .font-label { display: none; }
+  }
+  @media (max-width: 760px) {
+    .topbar { height: 60px; padding: 0 15px; }
+    .privacy-note { font-size: 10px; }
+    .home-view { min-height: calc(100vh - 60px); padding: 35px 16px 50px; }
+    .hero-title { font-size: 36px; }
+    .prompt-card { padding: 14px; }
+    .prompt-card-head { align-items: flex-start; flex-direction: column; }
+    .copy-prompt-button { width: 100%; }
+    .editor-view { height: auto; min-height: 0; padding: 10px; }
+    .editor-grid { display: flex; flex-direction: column; gap: 10px; }
+    .form-panel { min-height: 520px; max-height: 72vh; }
+    .preview-panel { min-height: 650px; height: 78vh; }
+    .preview-head { padding: 0 11px; flex-wrap: wrap; min-height: 65px; }
+    .preview-actions .font-label { display: none; }
+    .preview-scroll { padding: 13px 8px 25px; }
+    .preview-frame { min-height: 1050px; }
+    .form-panel-head { padding: 15px 15px 12px; }
+  }
+  @media (max-width: 420px) {
+    .brand-sub { display: none; }
+    .privacy-note { gap: 6px; }
+    .preview-actions .secondary-button { padding: 0 9px; font-size: 11px; }
+    .font-select { max-width: 135px; }
+    .hero-title { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">A</div>
+    <div>
+      <div class="brand-name">Affidavit Filler</div>
+      <div class="brand-sub">A calmer way to fill official documents</div>
+    </div>
+  </div>
+  <div class="privacy-note"><span class="privacy-dot"></span> Your files stay on this device</div>
+</header>
+
+<main>
+  <section class="home-view" id="home-view">
+    <div class="home-wrap">
+      <div class="eyebrow">Document workspace</div>
+      <h1 class="hero-title">Make your document<br>work for you.</h1>
+      <p class="hero-copy">Start with an AI-generated HTML template. Affidavit Filler finds its editable fields, builds a form, and keeps a live document preview beside it.</p>
+      <div class="upload-card">
+        <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Choose or drop an HTML template">
+          <div class="upload-icon" aria-hidden="true">
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+          </div>
+          <div class="drop-title">Drop your HTML template here</div>
+          <div class="drop-copy">or choose a file from your device</div>
+          <button class="primary-button" id="choose-template" type="button">Choose HTML file <span aria-hidden="true">↗</span></button>
+          <input class="hidden-input" type="file" id="template-file" accept=".html,.htm,text/html">
+        </div>
+        <div class="file-hints">
+          <span class="hint-pill">.html / .htm</span>
+          <span class="hint-pill">No account required</span>
+          <span class="hint-pill">No upload to a server</span>
+        </div>
+      </div>
+      <section class="prompt-card" aria-labelledby="prompt-title">
+        <div class="prompt-card-head">
+          <div class="prompt-card-copy">
+            <div class="prompt-kicker">Step before uploading</div>
+            <div class="prompt-title" id="prompt-title">Turn your PDF into an editable template</div>
+            <div class="prompt-description">Copy this prompt, attach your original PDF or image in an AI chat, and ask it to return an HTML file. No API key needed.</div>
+          </div>
+          <button class="copy-prompt-button" id="copy-ai-prompt" type="button">Copy AI prompt <span aria-hidden="true">⧉</span></button>
+        </div>
+        <details class="prompt-details" id="prompt-details">
+          <summary>Preview the prompt</summary>
+          <pre class="prompt-preview" id="ai-prompt-preview"></pre>
+        </details>
+      </section>
+      <div class="home-foot">
+        <span>◇ Local processing</span><span>·</span><span>↗ Print to PDF</span><span>·</span><span>JSON backups</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="editor-view" id="editor-view" hidden>
+    <div class="editor-grid">
+      <aside class="panel form-panel">
+        <div class="form-panel-head">
+          <div class="panel-kicker">Your document</div>
+          <div class="panel-title">Fill in the details</div>
+          <p class="panel-description">Changes appear in the document preview as you type.</p>
+          <div class="template-name" title="Current template">
+            <span aria-hidden="true">▤</span><span id="template-name">No template selected</span>
+          </div>
+        </div>
+        <div class="form-tools">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+            <input class="search-input" id="field-search" type="search" placeholder="Find a field…" autocomplete="off">
+          </div>
+          <div class="form-count-row"><span id="field-count">0 fields</span><span id="slot-count">0 reserved areas</span></div>
+        </div>
+        <div class="form-scroll" id="form-scroll">
+          <div id="field-groups"></div>
+          <div class="slot-section" id="slot-section" hidden>
+            <div class="slot-section-title">Photograph & physical signing</div>
+            <div id="slot-list"></div>
+          </div>
+          <div class="empty-fields" id="no-fields" hidden>No editable fields were found in this template.</div>
+        </div>
+        <div class="storage-note">
+          <span class="saved-indicator"><span class="saved-dot"></span><span id="save-status">Changes saved locally</span></span>
+          <button class="quiet-button" id="new-template-side" type="button">New template</button>
+        </div>
+      </aside>
+
+      <section class="panel preview-panel" aria-label="Document preview">
+        <div class="preview-head">
+          <div class="preview-title-wrap">
+            <span class="preview-title">Live preview</span>
+            <span class="live-pill">Live</span>
+          </div>
+          <div class="preview-actions">
+            <label class="font-label" for="font-select">Document font</label>
+            <select class="font-select" id="font-select" aria-label="Document font">
+              <option value="nirmala">Nirmala UI</option>
+              <option value="mangal">Mangal</option>
+              <option value="noto">Noto Sans Devanagari</option>
+              <option value="system">System default</option>
+              <option value="serif">Serif</option>
+            </select>
+            <button class="secondary-button" id="import-json" type="button" title="Import saved field values">↑ <span>Import JSON</span></button>
+            <button class="secondary-button" id="export-json" type="button" title="Download your field values">↓ <span>Export JSON</span></button>
+            <button class="primary-button" id="print-document" type="button" title="Print or save as PDF">Print / PDF <span aria-hidden="true">↗</span></button>
+            <input class="hidden-input" id="json-file" type="file" accept=".json,application/json">
+          </div>
+        </div>
+        <div class="preview-scroll" id="preview-scroll">
+          <div class="preview-empty" id="preview-empty">
+            <div class="preview-empty-inner">
+              <div class="preview-empty-icon">▤</div>
+              <strong>Your document will appear here</strong>
+              <p>Upload an HTML template to start filling it in. The preview updates as you type.</p>
+            </div>
+          </div>
+          <iframe class="preview-frame" id="preview-frame" title="Live document preview" sandbox="allow-same-origin allow-modals" hidden></iframe>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+const $ = selector => document.querySelector(selector);
+const AI_TEMPLATE_PROMPT = String.raw`# Task: Convert the attached document into an editable HTML template
+
+You are an expert in HTML, CSS, document reconstruction, and official document formatting.
+
+I have attached a document (PDF or image). Recreate it as a single, self-contained HTML document that closely matches the original wording, layout, spacing, typography, tables, and formatting. The HTML will be imported into a browser-based document editor that detects placeholders and builds a form automatically.
+
+## 1. Preserve the source document
+- Reproduce all visible text exactly as it appears in the source, preserving the original language, script, punctuation, spelling, headings, legal terminology, and paragraph order.
+- Do not translate, paraphrase, summarize, correct, modernize, or rewrite the source wording.
+- Preserve bold, italic, underline, alignment, indentation, borders, dotted lines, blank spaces, table structure, and page breaks wherever practical.
+- Do not invent missing text or legal clauses. If text is genuinely illegible, mark that location with a short HTML comment instead of guessing.
+- Treat the supplied document as the source of truth. Do not add legal advice or extra content.
+
+## 2. Replace user-entered information with placeholders
+Replace only information that the user is expected to provide. Use this exact placeholder syntax:
+$FIELD_NAME$
+
+Examples:
+$CANDIDATE_NAME$
+$FATHER_NAME$
+$AGE$
+$ADDRESS$
+$DISTRICT$
+$APPOINTMENT_DATE$
+
+Requirements:
+- Use uppercase English letters, digits, and underscores in field identifiers. Start each identifier with a letter.
+- Give every distinct piece of information a clear, unique, self-explanatory identifier.
+- Reuse the same identifier wherever the same information appears more than once. Repeated occurrences must use the same placeholder.
+- Do not turn fixed wording, headings, authority names, standard clauses, or instructions into fields unless the user genuinely needs to customize them.
+- Keep each placeholder as actual text in the HTML, not as an image, pseudo-element, comment, or script-generated value.
+- Prefer wrapping each placeholder in a span with a matching data-field attribute, for example:
+  <span data-field="CANDIDATE_NAME">$CANDIDATE_NAME$</span>
+- The data-field value must match the placeholder identifier exactly.
+
+## 3. Photographs, signatures, seals, and physical spaces
+Represent areas intended for a photograph, physical signature, notary seal, stamp, or thumb impression as dedicated elements, not text fields. Use descriptive data-slot identifiers, for example:
+<div data-slot="photo">Notary-attested photograph</div>
+<div data-slot="signature">Signature</div>
+
+Recreate each area's approximate dimensions, position, border, and label. Do not fabricate a photograph, signature, seal, stamp, or official mark. Leave enough blank space for the physical item when the original document expects it.
+
+## 4. Text wrapping around a photograph
+If the source places a photograph near the upper-right corner with text flowing beside it, reproduce that natural wrapping:
+- Use CSS float: right on the photograph slot.
+- Give the slot suitable width, height, and left/bottom margins.
+- Let nearby text wrap naturally around the slot.
+- Once text passes the bottom of the photograph, it should return to the full available text width.
+- Do not use absolute positioning, a two-column layout, CSS Grid, or Flexbox to imitate this particular text flow.
+
+## 5. Page layout and print styling
+- Use A4 page dimensions (210mm × 297mm) and reproduce the source margins as closely as possible.
+- Include print-friendly CSS and sensible page-break rules.
+- Keep tables readable and prevent unnecessary splitting of rows across pages.
+- Avoid horizontal overflow and unintended clipping.
+- Define the document font through a CSS custom property so an editor can change it later.
+- Include sensible Hindi/Devanagari font fallbacks where relevant, such as Noto Sans Devanagari, Nirmala UI, and Mangal.
+- Prioritize faithful reproduction over decorative redesign.
+
+## 6. HTML safety and compatibility
+- Return one complete, valid HTML5 document with all CSS inside a style element.
+- Do not include JavaScript, scripts, event-handler attributes, iframes, objects, embeds, forms, or executable content.
+- Do not depend on external libraries, frameworks, images, stylesheets, or remote resources.
+- Use ordinary semantic HTML and clean, readable CSS.
+- Do not use a screenshot, canvas, or background image as a substitute for editable text.
+- Ensure every field has both a visible placeholder and its matching data-field attribute.
+
+## 7. Output
+Return ONLY the complete HTML document inside one fenced html code block. Do not add explanations, summaries, or alternative versions outside the code block.
+
+Priority order: exact source wording, correct field identification, faithful layout, then print compatibility. This is an official document, so never invent or silently alter its content.`;
+
+const promptPreview = document.querySelector("#ai-prompt-preview");
+if (promptPreview) promptPreview.textContent = AI_TEMPLATE_PROMPT;
+
+const FIELD_ID_PATTERN = /^[A-Za-z][A-Za-z0-9_-]*$/;
+const PLACEHOLDER_PATTERN = /\$([A-Z][A-Z0-9_]*)\$/g;
+const FONT_STACKS = {
+  nirmala: '"Nirmala UI", "Noto Sans Devanagari", Mangal, sans-serif',
+  mangal: 'Mangal, "Nirmala UI", "Noto Sans Devanagari", sans-serif',
+  noto: '"Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif',
+  system: 'system-ui, "Nirmala UI", Mangal, sans-serif',
+  serif: '"Noto Serif Devanagari", "Kokila", serif'
+};
+
+const state = {
+  fileName: "",
+  templateTitle: "",
+  templateHtml: "",
+  fingerprint: "",
+  fields: {},
+  fieldMeta: {},
+  slots: {},
+  slotIds: [],
+  extraFields: {},
+  documentFont: "nirmala",
+  previewDocument: null,
+  db: null,
+  saveTimer: null,
+  toastTimer: null
+};
+
+const homeView = $("#home-view");
+const editorView = $("#editor-view");
+const fileInput = $("#template-file");
+const dropZone = $("#drop-zone");
+const iframe = $("#preview-frame");
+
+function showToast(message, kind = "") {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.className = `toast show${kind ? ` ${kind}` : ""}`;
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => { toast.className = "toast"; }, 3300);
+}
+
+function humanizeFieldId(id) {
+  const special = {
+    DISTRICT_NAME: "District name", CANDIDATE_NAME: "Candidate's full name", FATHER_NAME: "Father's name",
+    AGE: "Age", PERMANENT_ADDRESS: "Permanent address", FIRST_APPOINTMENT_DISTRICT: "First appointment district",
+    APPOINTMENT_LETTER_NUMBER: "Appointment letter number", APPOINTMENT_LETTER_REFERENCE: "Appointment letter reference",
+    APPOINTMENT_DATE: "Appointment date", APPOINTMENT_POST: "Appointed post", CURRENT_SCHOOL_NAME: "Current school name",
+    CURRENT_SCHOOL_ADDRESS: "Current school address", BLOCK_NAME: "Development block", CURRENT_POST: "Current post",
+    HS_ROLL: "High school · Roll number", HS_YEAR: "High school · Passing year", HS_MAX: "High school · Maximum marks",
+    HS_MARKS: "High school · Obtained marks", HS_BOARD: "High school · Board / institution",
+    INTER_ROLL: "Intermediate · Roll number", INTER_YEAR: "Intermediate · Passing year", INTER_MAX: "Intermediate · Maximum marks",
+    INTER_MARKS: "Intermediate · Obtained marks", INTER_BOARD: "Intermediate · Board / institution",
+    UG1_ROLL: "Graduation (1) · Roll number", UG1_YEAR: "Graduation (1) · Passing year", UG1_MAX: "Graduation (1) · Maximum marks",
+    UG1_MARKS: "Graduation (1) · Obtained marks", UG1_BOARD: "Graduation (1) · University / institution",
+    UG2_ROLL: "Graduation (2) · Roll number", UG2_YEAR: "Graduation (2) · Passing year", UG2_MAX: "Graduation (2) · Maximum marks",
+    UG2_MARKS: "Graduation (2) · Obtained marks", UG2_BOARD: "Graduation (2) · University / institution",
+    PG_ROLL: "Postgraduate · Roll number", PG_YEAR: "Postgraduate · Passing year", PG_MAX: "Postgraduate · Maximum marks",
+    PG_MARKS: "Postgraduate · Obtained marks", PG_BOARD: "Postgraduate · University / institution",
+    TRAIN_ROLL: "Training · Roll number", TRAIN_YEAR: "Training · Passing year", TRAIN_MAX: "Training · Maximum marks",
+    TRAIN_MARKS: "Training · Obtained marks", TRAIN_INST: "Training · Institution",
+    TET_ROLL: "TET / CTET · Roll number", TET_YEAR: "TET / CTET · Passing year", TET_MAX: "TET / CTET · Maximum marks",
+    TET_MARKS: "TET / CTET · Obtained marks", TET_BOARD: "TET / CTET · Board / institution",
+    RESERVATION: "Special reservation details", RELATIVE_NAME: "Relative's name", RELATIVE_POST: "Relative's post",
+    RELATIVE_LOCATION: "Relative's workplace", RELATIONSHIP: "Relationship", AFFIDAVIT_DATE: "Affidavit date",
+    AFFIDAVIT_PLACE: "Affidavit place", VERIFICATION_DATE: "Verification date", VERIFICATION_PLACE: "Verification place"
+  };
+  if (special[id]) return special[id];
+  return id.replace(/[_-]+/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function addField(meta, id, label = "", originalLength = 0) {
+  if (!FIELD_ID_PATTERN.test(id)) return false;
+  if (!meta[id]) {
+    meta[id] = { label: label || humanizeFieldId(id), occurrences: 0, originalLength: 0 };
+  }
+  meta[id].occurrences += 1;
+  meta[id].originalLength = Math.max(meta[id].originalLength, originalLength);
+  if ((!meta[id].label || meta[id].label === humanizeFieldId(id)) && label) meta[id].label = label;
+  return true;
+}
+
+function sanitizeCss(css) {
+  return css
+    .replace(/@import\s+(?:url\()?[^;]+;?/gi, "")
+    .replace(/url\(\s*(?!["']?data:)[^)]+\)/gi, "none")
+    .replace(/expression\s*\([^)]*\)/gi, "")
+    .replace(/-moz-binding\s*:[^;}]*/gi, "")
+    .replace(/behavior\s*:[^;}]*/gi, "");
+}
+
+function cleanTemplateDocument(source) {
+  const doc = new DOMParser().parseFromString(source, "text/html");
+  doc.querySelectorAll("script, iframe, frame, object, embed, applet, form, base, portal").forEach(el => el.remove());
+  doc.querySelectorAll("link, meta[http-equiv], noscript").forEach(el => el.remove());
+  doc.querySelectorAll("style").forEach(style => { style.textContent = sanitizeCss(style.textContent || ""); });
+
+  for (const element of doc.querySelectorAll("*")) {
+    for (const attr of [...element.attributes]) {
+      const name = attr.name.toLowerCase();
+      const value = attr.value.trim();
+      if (name.startsWith("on") || name === "srcdoc") {
+        element.removeAttribute(attr.name);
+      } else if (["src", "srcset", "poster", "xlink:href", "action", "formaction", "background"].includes(name)) {
+        if (!(name === "src" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(value))) {
+          element.removeAttribute(attr.name);
+        }
+      } else if (name === "href") {
+        // Keep in-document anchors only; strip links that could navigate away.
+        if (!value.startsWith("#")) element.removeAttribute(attr.name);
+      } else if (name === "style") {
+        element.setAttribute("style", sanitizeCss(value));
+      }
+    }
+  }
+
+  // Block network access and active content inside the preview. The frame itself
+  // also has scripts disabled through its sandbox attribute.
+  const policy = doc.createElement("meta");
+  policy.setAttribute("http-equiv", "Content-Security-Policy");
+  policy.setAttribute("content", "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+  doc.head.prepend(policy);
+  return doc;
+}
+
+function normalizeTemplateFields(doc) {
+  const meta = {};
+  const warnings = [];
+
+  for (const element of doc.querySelectorAll("[data-field]")) {
+    const id = (element.getAttribute("data-field") || "").trim();
+    if (!addField(meta, id, (element.getAttribute("data-label") || "").trim(), (element.textContent || "").length)) {
+      warnings.push(`Ignored invalid field identifier: ${id || "(empty)"}`);
+    }
+  }
+
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest("[data-field], script, style, title, textarea, template")) continue;
+    PLACEHOLDER_PATTERN.lastIndex = 0;
+    if (PLACEHOLDER_PATTERN.test(node.nodeValue || "")) textNodes.push(node);
+  }
+
+  for (const textNode of textNodes) {
+    const text = textNode.nodeValue || "";
+    const fragment = doc.createDocumentFragment();
+    let cursor = 0;
+    PLACEHOLDER_PATTERN.lastIndex = 0;
+    for (const match of text.matchAll(PLACEHOLDER_PATTERN)) {
+      const index = match.index ?? 0;
+      if (index > cursor) fragment.append(doc.createTextNode(text.slice(cursor, index)));
+      const span = doc.createElement("span");
+      span.setAttribute("data-field", match[1]);
+      span.textContent = match[0];
+      fragment.append(span);
+      addField(meta, match[1], "", match[0].length);
+      cursor = index + match[0].length;
+    }
+    if (cursor < text.length) fragment.append(doc.createTextNode(text.slice(cursor)));
+    textNode.replaceWith(fragment);
+  }
+
+  const slotSet = new Set();
+  for (const element of doc.querySelectorAll("[data-slot]")) {
+    const id = (element.getAttribute("data-slot") || "").trim();
+    if (FIELD_ID_PATTERN.test(id)) slotSet.add(id);
+    else warnings.push(`Ignored invalid slot identifier: ${id || "(empty)"}`);
+  }
+  return { meta, slots: [...slotSet].sort(), warnings };
+}
+
+async function fingerprint(text) {
+  const bytes = new TextEncoder().encode(text);
+  if (globalThis.crypto?.subtle) {
+    try {
+      const hash = await crypto.subtle.digest("SHA-256", bytes);
+      return "sha256:" + [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch { /* file:// may not expose Web Crypto */ }
+  }
+  let hash = 0x811c9dc5;
+  for (const byte of bytes) { hash ^= byte; hash = Math.imul(hash, 0x01000193) >>> 0; }
+  return "fnv1a32:" + hash.toString(16).padStart(8, "0");
+}
+
+function defaultFieldState() {
+  return { value: "", bold: false, italic: false, underline: false };
+}
+
+function getGroup(id) {
+  if (/^(HS_|INTER_|UG\d_|PG_|TRAIN_|TET_|RESERVATION)/.test(id)) return "Education & training";
+  if (/^(FIRST_|APPOINTMENT_|CURRENT_|BLOCK_)/.test(id)) return "Appointment & workplace";
+  if (/^(RELATIVE_|RELATIONSHIP|AFFIDAVIT_|VERIFICATION_)/.test(id)) return "Other declarations";
+  return "Personal information";
+}
+
+function createInput(id, meta, fieldState) {
+  const card = document.createElement("div");
+  card.className = "field-card";
+  card.dataset.fieldCard = id;
+
+  const heading = document.createElement("div");
+  heading.className = "field-heading";
+  const label = document.createElement("label");
+  label.className = "field-label";
+  label.htmlFor = `input-${id}`;
+  label.textContent = meta.label;
+  const hint = document.createElement("span");
+  hint.className = "field-meta";
+  hint.textContent = meta.occurrences > 1 ? `${meta.occurrences} places` : id;
+  heading.append(label, hint);
+
+  const row = document.createElement("div");
+  row.className = "field-input-row";
+  let input;
+  const multiline = /ADDRESS|RESERVATION|RELATIONSHIP|SCHOOL_NAME|TRAIN_INST/.test(id);
+  if (multiline) {
+    input = document.createElement("textarea");
+    input.rows = 2;
+  } else {
+    input = document.createElement("input");
+    input.type = "text";
+  }
+  input.className = "field-input";
+  input.id = `input-${id}`;
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.value = fieldState.value;
+  input.placeholder = `Enter ${meta.label.toLowerCase()}`;
+  input.addEventListener("input", () => {
+    state.fields[id].value = input.value;
+    updatePreviewField(id);
+    scheduleSave();
+  });
+
+  const tools = document.createElement("div");
+  tools.className = "format-tools";
+  for (const [key, title, symbol] of [["bold", "Bold", "B"], ["italic", "Italic", "I"], ["underline", "Underline", "U"]]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `format-button${fieldState[key] ? " active" : ""}`;
+    button.textContent = symbol;
+    button.title = title;
+    button.setAttribute("aria-label", `${title} ${meta.label}`);
+    button.setAttribute("aria-pressed", String(!!fieldState[key]));
+    if (key === "bold") button.style.fontWeight = "800";
+    if (key === "italic") button.style.fontStyle = "italic";
+    if (key === "underline") button.style.textDecoration = "underline";
+    button.addEventListener("click", () => {
+      state.fields[id][key] = !state.fields[id][key];
+      button.classList.toggle("active", state.fields[id][key]);
+      button.setAttribute("aria-pressed", String(state.fields[id][key]));
+      updatePreviewField(id);
+      scheduleSave();
+    });
+    tools.append(button);
+  }
+
+  row.append(input, tools);
+  card.append(heading, row);
+  return card;
+}
+
+function renderForm() {
+  const container = $("#field-groups");
+  container.replaceChildren();
+  const groups = new Map();
+  // Preserve the first-appearance order from the source document.
+  for (const id of Object.keys(state.fieldMeta)) {
+    const groupName = getGroup(id);
+    if (!groups.has(groupName)) groups.set(groupName, []);
+    groups.get(groupName).push(id);
+  }
+  const order = ["Personal information", "Appointment & workplace", "Education & training", "Other declarations"];
+  let rendered = 0;
+  for (const groupName of order) {
+    const ids = groups.get(groupName);
+    if (!ids?.length) continue;
+    const group = document.createElement("section");
+    group.className = "field-group";
+    const heading = document.createElement("button");
+    heading.type = "button";
+    heading.className = "group-heading";
+    const left = document.createElement("span");
+    left.className = "group-left";
+    const title = document.createElement("span");
+    title.textContent = groupName;
+    const count = document.createElement("span");
+    count.className = "group-count";
+    count.textContent = ids.length;
+    left.append(title, count);
+    const chevron = document.createElement("span");
+    chevron.className = "chevron";
+    chevron.textContent = "⌄";
+    heading.append(left, chevron);
+    heading.addEventListener("click", () => group.classList.toggle("collapsed"));
+    const fields = document.createElement("div");
+    fields.className = "group-fields";
+    for (const id of ids) {
+      fields.append(createInput(id, state.fieldMeta[id], state.fields[id]));
+      rendered++;
+    }
+    group.append(heading, fields);
+    container.append(group);
+  }
+  $("#field-count").textContent = `${rendered} editable fields`;
+  $("#no-fields").hidden = rendered > 0;
+  renderSlots();
+  applySearch();
+}
+
+function renderSlots() {
+  const section = $("#slot-section");
+  const list = $("#slot-list");
+  list.replaceChildren();
+  section.hidden = state.slotIds.length === 0;
+  $("#slot-count").textContent = `${state.slotIds.length} reserved areas`;
+
+  for (const id of state.slotIds) {
+    const row = document.createElement("div");
+    row.className = "slot-card";
+    const info = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "slot-name";
+    name.textContent = humanizeFieldId(id);
+    const note = document.createElement("div");
+    note.className = "slot-note";
+    note.textContent = id === "photo" ? "Optional image for the photo area" : "Reserved for physical signing / stamping";
+    info.append(name, note);
+    const actions = document.createElement("div");
+    actions.className = "slot-actions";
+    if (id === "photo") {
+      const preview = document.createElement("div");
+      preview.className = "slot-preview";
+      if (state.slots.photo?.dataUrl) {
+        const image = document.createElement("img");
+        image.src = state.slots.photo.dataUrl;
+        image.alt = "Selected photograph";
+        preview.append(image);
+      } else preview.textContent = "PHOTO";
+      const label = document.createElement("label");
+      label.className = "secondary-button";
+      label.textContent = state.slots.photo?.dataUrl ? "Change" : "Add photo";
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/png,image/jpeg,image/webp";
+      input.className = "hidden-input";
+      input.addEventListener("change", async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        try {
+          state.slots.photo = { dataUrl: await imageToDataUrl(file) };
+          renderSlots();
+          updatePreviewSlot("photo");
+          scheduleSave();
+          showToast("Photograph added to the preview.");
+        } catch (error) { showToast(error.message || "Could not load this image.", "error"); }
+      });
+      label.append(input);
+      actions.append(preview, label);
+    } else {
+      const tag = document.createElement("span");
+      tag.className = "field-meta";
+      tag.textContent = "Print & sign";
+      actions.append(tag);
+    }
+    row.append(info, actions);
+    list.append(row);
+  }
+}
+
+async function imageToDataUrl(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (file.size > 12 * 1024 * 1024) throw new Error("Please choose an image smaller than 12 MB.");
+  const raw = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read this image."));
+    reader.readAsDataURL(file);
+  });
+  const img = new Image();
+  await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error("This image could not be decoded.")); img.src = raw; });
+  const scale = Math.min(1, 1100 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const context = canvas.getContext("2d");
+  context.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", .86);
+}
+
+function applySearch() {
+  const query = $("#field-search").value.trim().toLowerCase();
+  let visible = 0;
+  for (const group of $("#field-groups").querySelectorAll(".field-group")) {
+    let groupVisible = 0;
+    for (const card of group.querySelectorAll(".field-card")) {
+      const id = card.dataset.fieldCard;
+      const meta = state.fieldMeta[id];
+      const match = !query || `${id} ${meta.label}`.toLowerCase().includes(query);
+      card.hidden = !match;
+      if (match) groupVisible++;
+    }
+    group.hidden = groupVisible === 0;
+    visible += groupVisible;
+  }
+  if (query) {
+    for (const group of $("#field-groups").querySelectorAll(".field-group")) group.classList.remove("collapsed");
+  }
+  $("#no-fields").hidden = Object.keys(state.fieldMeta).length > 0;
+  if (query && visible === 0) {
+    let noResult = $("#search-empty");
+    if (!noResult) {
+      noResult = document.createElement("div");
+      noResult.id = "search-empty";
+      noResult.className = "empty-fields";
+      noResult.textContent = "No fields match your search.";
+      $("#field-groups").append(noResult);
+    }
+    noResult.hidden = false;
+  } else if ($("#search-empty")) $("#search-empty").hidden = true;
+}
+
+function renderFieldInPreview(id) {
+  const doc = state.previewDocument;
+  if (!doc) return;
+  const data = state.fields[id] || defaultFieldState();
+  for (const element of doc.querySelectorAll(`[data-field="${id}"]`)) {
+    if (data.value !== "") element.textContent = data.value;
+    else {
+      const originalLength = state.fieldMeta[id]?.originalLength || 8;
+      element.textContent = "\u00a0".repeat(Math.max(4, Math.min(originalLength, 34)));
+    }
+    element.style.fontWeight = data.bold ? "700" : "";
+    element.style.fontStyle = data.italic ? "italic" : "";
+    element.style.textDecoration = data.underline ? "underline" : "";
+  }
+}
+
+function updatePreviewField(id) {
+  renderFieldInPreview(id);
+  resizePreviewFrame();
+}
+
+function updatePreviewSlot(id) {
+  const doc = state.previewDocument;
+  if (!doc) return;
+  for (const element of doc.querySelectorAll(`[data-slot="${id}"]`)) {
+    if (id === "photo" && state.slots.photo?.dataUrl) {
+      const image = doc.createElement("img");
+      image.src = state.slots.photo.dataUrl;
+      image.alt = "Photograph";
+      image.style.width = "100%";
+      image.style.height = "100%";
+      image.style.objectFit = "cover";
+      element.replaceChildren(image);
+    }
+  }
+  resizePreviewFrame();
+}
+
+function resizePreviewFrame() {
+  try {
+    const doc = iframe.contentDocument;
+    if (!doc) return;
+    const height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0, 900);
+    iframe.style.height = `${height + 12}px`;
+  } catch { /* preview remains scrollable at its minimum height */ }
+}
+
+function buildPreviewHtml() {
+  const doc = new DOMParser().parseFromString(state.templateHtml, "text/html");
+  doc.documentElement.style.setProperty("--document-font", FONT_STACKS[state.documentFont] || FONT_STACKS.nirmala);
+  if (!doc.querySelector("style[data-affidavit-filler-font]")) {
+    const fontStyle = doc.createElement("style");
+    fontStyle.setAttribute("data-affidavit-filler-font", "");
+    fontStyle.textContent = "body { font-family: var(--document-font) !important; }";
+    doc.head.append(fontStyle);
+  }
+  return "<!doctype html>\n" + doc.documentElement.outerHTML;
+}
+
+function setPreview() {
+  $("#preview-empty").hidden = true;
+  iframe.hidden = false;
+  state.previewDocument = null;
+  iframe.onload = () => {
+    try {
+      state.previewDocument = iframe.contentDocument;
+      state.previewDocument.documentElement.style.setProperty("--document-font", FONT_STACKS[state.documentFont] || FONT_STACKS.nirmala);
+      for (const id of Object.keys(state.fields)) renderFieldInPreview(id);
+      updatePreviewSlot("photo");
+      resizePreviewFrame();
+      setTimeout(resizePreviewFrame, 180);
+    } catch (error) {
+      showToast("The preview could not be accessed in this browser.", "error");
+    }
+  };
+  iframe.srcdoc = buildPreviewHtml();
+}
+
+function openWorkspace() {
+  homeView.hidden = true;
+  editorView.hidden = false;
+  $("#template-name").textContent = state.fileName;
+  $("#font-select").value = state.documentFont;
+  renderForm();
+  setPreview();
+}
+
+async function loadTemplate(file) {
+  if (!file) return;
+  if (!/\.html?$/i.test(file.name)) {
+    showToast("Please choose an .html or .htm file.", "error");
+    return;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    showToast("This template is larger than 8 MB.", "error");
+    return;
+  }
+
+  try {
+    const source = await file.text();
+    const doc = cleanTemplateDocument(source);
+    const { meta, slots, warnings } = normalizeTemplateFields(doc);
+    const templateHtml = "<!doctype html>\n" + doc.documentElement.outerHTML;
+    const fileFingerprint = await fingerprint(templateHtml);
+
+    state.fileName = file.name;
+    state.templateTitle = doc.title || "";
+    state.templateHtml = templateHtml;
+    state.fingerprint = fileFingerprint;
+    state.fieldMeta = meta;
+    state.slotIds = slots;
+    state.fields = {};
+    state.extraFields = {};
+    state.slots = {};
+    state.documentFont = "nirmala";
+    for (const id of Object.keys(meta)) state.fields[id] = defaultFieldState();
+
+    const saved = await loadWorkspace(fileFingerprint);
+    let restored = 0;
+    if (saved) {
+      for (const [id, item] of Object.entries(saved.fields || {})) {
+        if (state.fields[id]) { state.fields[id] = normalizeField(item); restored++; }
+      }
+      state.extraFields = saved.unmatchedFields || {};
+      state.slots = saved.slots || {};
+      state.documentFont = saved.documentFont || "nirmala";
+    }
+
+    openWorkspace();
+    const totalOccurrences = Object.values(meta).reduce((sum, field) => sum + field.occurrences, 0);
+    const warning = warnings.length ? ` ${warnings.length} invalid item(s) ignored.` : "";
+    showToast(saved ? `Template loaded. Restored ${restored} saved field(s).${warning}` : `Found ${Object.keys(meta).length} fields across ${totalOccurrences} occurrences.${warning}`);
+    saveWorkspace();
+  } catch (error) {
+    console.error(error);
+    showToast(`Could not open this template: ${error.message || error}`, "error");
+  } finally {
+    fileInput.value = "";
+  }
+}
+
+function normalizeField(item) {
+  if (typeof item === "string" || typeof item === "number") return { ...defaultFieldState(), value: String(item) };
+  if (!item || typeof item !== "object" || Array.isArray(item)) return defaultFieldState();
+  return {
+    value: typeof item.value === "string" || typeof item.value === "number" ? String(item.value) : "",
+    bold: item.bold === true,
+    italic: item.italic === true,
+    underline: item.underline === true
+  };
+}
+
+function currentJson() {
+  const fields = {};
+  for (const [id, item] of Object.entries(state.fields)) fields[id] = normalizeField(item);
+  return {
+    format: "affidavit-filler",
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    template: {
+      fileName: state.fileName,
+      title: state.templateTitle,
+      fingerprint: state.fingerprint,
+      fields: Object.entries(state.fieldMeta).map(([id, info]) => ({ id, label: info.label, occurrences: info.occurrences })),
+      slots: state.slotIds
+    },
+    document: { fontFamily: state.documentFont },
+    fields,
+    unmatchedFields: state.extraFields,
+    slots: state.slots
+  };
+}
+
+function downloadBlob(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.style.display = "none";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportJson() {
+  if (!state.templateHtml) return;
+  const base = state.fileName.replace(/\.html?$/i, "") || "document";
+  const json = JSON.stringify(currentJson(), null, 2);
+  downloadBlob(new Blob([json], { type: "application/json;charset=utf-8" }), `${base}.data.json`);
+  showToast("Your form data was exported as JSON.");
+}
+
+async function importJson(file) {
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!parsed || typeof parsed !== "object" || !parsed.fields || typeof parsed.fields !== "object" || Array.isArray(parsed.fields)) {
+      throw new Error("This file does not contain a valid fields object.");
+    }
+    if (parsed.format && parsed.format !== "affidavit-filler") {
+      throw new Error("This JSON file is from an unsupported format.");
+    }
+
+    let restored = 0;
+    let unmatched = 0;
+    let invalid = 0;
+    const importedExtras = parsed.unmatchedFields && typeof parsed.unmatchedFields === "object" && !Array.isArray(parsed.unmatchedFields)
+      ? parsed.unmatchedFields : {};
+    const extras = { ...(state.extraFields || {}), ...importedExtras };
+
+    // An older export may have preserved this field as unmatched. If the current
+    // template now contains it, promote the saved value back into the live form.
+    for (const [id, item] of Object.entries(importedExtras)) {
+      if (FIELD_ID_PATTERN.test(id) && state.fields[id] && !(id in parsed.fields)) {
+        state.fields[id] = normalizeField(item);
+        delete extras[id];
+        restored++;
+      }
+    }
+
+    for (const [id, item] of Object.entries(parsed.fields)) {
+      if (!FIELD_ID_PATTERN.test(id)) { invalid++; continue; }
+      if (state.fields[id]) { state.fields[id] = normalizeField(item); delete extras[id]; restored++; }
+      else { extras[id] = item; unmatched++; }
+    }
+    state.extraFields = extras;
+    if (parsed.document?.fontFamily && Object.hasOwn(FONT_STACKS, parsed.document.fontFamily)) {
+      state.documentFont = parsed.document.fontFamily;
+      $("#font-select").value = state.documentFont;
+      state.previewDocument?.documentElement.style.setProperty("--document-font", FONT_STACKS[state.documentFont]);
+    }
+    if (parsed.slots && typeof parsed.slots === "object" && !Array.isArray(parsed.slots)) {
+      for (const [id, value] of Object.entries(parsed.slots)) {
+        if (state.slotIds.includes(id) && id === "photo" && typeof value?.dataUrl === "string" && value.dataUrl.length < 5_000_000 && /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(value.dataUrl)) {
+          state.slots[id] = { dataUrl: value.dataUrl };
+        }
+      }
+    }
+
+    renderForm();
+    for (const id of Object.keys(state.fields)) renderFieldInPreview(id);
+    updatePreviewSlot("photo");
+    scheduleSave();
+    const mismatch = parsed.template?.fingerprint && parsed.template.fingerprint !== state.fingerprint;
+    showToast(`Restored ${restored} matching field(s); kept ${unmatched} unmatched field(s).${invalid ? ` Skipped ${invalid} invalid item(s).` : ""}${mismatch ? " Template fingerprint differs; matching IDs were used." : ""}`);
+  } catch (error) {
+    showToast(`Could not import JSON: ${error.message || error}`, "error");
+  } finally {
+    $("#json-file").value = "";
+  }
+}
+
+function initDatabase() {
+  return new Promise(resolve => {
+    if (!("indexedDB" in window)) { resolve(null); return; }
+    try {
+      const request = indexedDB.open("affidavit-filler", 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("workspaces")) db.createObjectStore("workspaces", { keyPath: "fingerprint" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+      request.onblocked = () => resolve(null);
+    } catch { resolve(null); }
+  });
+}
+
+async function loadWorkspace(key) {
+  if (state.db) {
+    try {
+      const record = await new Promise((resolve, reject) => {
+        const request = state.db.transaction("workspaces", "readonly").objectStore("workspaces").get(key);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      if (record) return record;
+    } catch { /* use localStorage fallback */ }
+  }
+  try {
+    const raw = localStorage.getItem(`affidavit-filler:${key}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+async function saveWorkspace() {
+  if (!state.fingerprint) return;
+  const payload = {
+    fingerprint: state.fingerprint,
+    fileName: state.fileName,
+    fields: state.fields,
+    unmatchedFields: state.extraFields,
+    slots: state.slots,
+    documentFont: state.documentFont,
+    updatedAt: new Date().toISOString()
+  };
+  let saved = false;
+  if (state.db) {
+    try {
+      await new Promise((resolve, reject) => {
+        const request = state.db.transaction("workspaces", "readwrite").objectStore("workspaces").put(payload);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+      saved = true;
+    } catch { /* use localStorage fallback */ }
+  }
+  if (!saved) {
+    try { localStorage.setItem(`affidavit-filler:${state.fingerprint}`, JSON.stringify(payload)); saved = true; }
+    catch { /* storage may be disabled for file:// pages */ }
+  }
+  $("#save-status").textContent = saved ? "Changes saved locally" : "Autosave unavailable · export JSON";
+}
+
+function scheduleSave() {
+  $("#save-status").textContent = "Saving…";
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(saveWorkspace, 350);
+}
+
+function applyFont() {
+  state.documentFont = $("#font-select").value;
+  if (state.previewDocument) {
+    state.previewDocument.documentElement.style.setProperty("--document-font", FONT_STACKS[state.documentFont]);
+  }
+  scheduleSave();
+  resizePreviewFrame();
+}
+
+function startNewTemplate() {
+  state.previewDocument = null;
+  state.templateHtml = "";
+  state.fields = {};
+  state.fieldMeta = {};
+  state.fingerprint = "";
+  state.fileName = "";
+  state.templateTitle = "";
+  state.slotIds = [];
+  state.slots = {};
+  state.extraFields = {};
+  state.documentFont = "nirmala";
+  editorView.hidden = true;
+  homeView.hidden = false;
+  iframe.hidden = true;
+  $("#preview-empty").hidden = false;
+  $("#field-search").value = "";
+}
+
+// Copy the AI template-generation prompt.
+const copyPromptButton = $("#copy-ai-prompt");
+copyPromptButton.addEventListener("click", async () => {
+  const originalText = copyPromptButton.textContent;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(AI_TEMPLATE_PROMPT);
+    } else {
+      const temporary = document.createElement("textarea");
+      temporary.value = AI_TEMPLATE_PROMPT;
+      temporary.setAttribute("readonly", "");
+      temporary.style.position = "fixed";
+      temporary.style.opacity = "0";
+      document.body.appendChild(temporary);
+      temporary.select();
+      const copied = document.execCommand("copy");
+      temporary.remove();
+      if (!copied) throw new Error("Clipboard copy was unavailable");
+    }
+    copyPromptButton.textContent = "Copied ✓";
+    showToast("AI prompt copied. Attach your original PDF or image in your AI chat.");
+    setTimeout(() => { copyPromptButton.textContent = originalText; }, 1800);
+  } catch (error) {
+    const details = $("#prompt-details");
+    if (details) details.open = true;
+    showToast("Copy was blocked. Open Preview the prompt and copy its text manually.", "error");
+  }
+});
+
+// Upload / drag and drop.
+$("#choose-template").addEventListener("click", () => fileInput.click());
+dropZone.addEventListener("click", event => { if (!event.target.closest("button")) fileInput.click(); });
+dropZone.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInput.click(); } });
+fileInput.addEventListener("change", () => loadTemplate(fileInput.files?.[0]));
+for (const eventName of ["dragenter", "dragover"]) dropZone.addEventListener(eventName, event => { event.preventDefault(); dropZone.classList.add("drag-over"); });
+for (const eventName of ["dragleave", "drop"]) dropZone.addEventListener(eventName, event => { event.preventDefault(); dropZone.classList.remove("drag-over"); });
+dropZone.addEventListener("drop", event => {
+  const files = event.dataTransfer?.files;
+  if (files?.length) loadTemplate(files[0]);
+});
+
+$("#field-search").addEventListener("input", applySearch);
+$("#font-select").addEventListener("change", applyFont);
+$("#import-json").addEventListener("click", () => $("#json-file").click());
+$("#json-file").addEventListener("change", () => importJson($("#json-file").files?.[0]));
+$("#export-json").addEventListener("click", exportJson);
+$("#print-document").addEventListener("click", () => {
+  if (!state.previewDocument) return;
+  try {
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+  } catch { showToast("Use your browser's Print command to save this document as PDF.", "error"); }
+});
+$("#new-template-side").addEventListener("click", startNewTemplate);
+
+(async () => {
+  state.db = await initDatabase();
+  if (!state.db) $("#save-status").textContent = "Local autosave when supported · export JSON";
+})();
+</script>
+</body>
+</html>
