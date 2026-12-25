@@ -7,7 +7,6 @@ A small, browser-based tool for turning an HTML document template into a fillabl
 - `AffidavitFiller_Editor.html` — the standalone document editor.
 - `Prompt.txt` — instructions for generating compatible HTML templates.
 
-`AffidavitFiller_Analyzer.html` is intentionally excluded from this repository.
 
 ## Use
 
