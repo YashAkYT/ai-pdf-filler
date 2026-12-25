@@ -10,6 +10,8 @@ A small, browser-based tool for turning an HTML document template into a fillabl
 
 ## Use
 
+Hosted version: <https://yashakyt.github.io/ai-pdf-filler/>.
+
 1. Open `AffidavitFiller_Editor.html` in a modern browser.
 2. Use the included prompt with an AI chat and your source document to generate a self-contained HTML template. Review the result against the source before using it.
 3. Choose the generated HTML file in the editor.
